@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 HTML5 게임 컬렉션</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .game-title {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .game-description {
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .game-features {
+            list-style: none;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .game-features li {
+            padding: 5px 0;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .game-features li::before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+        }
+
+        .play-button {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .play-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+            background: linear-gradient(45deg, #c0392b, #a93226);
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer p {
+            margin: 10px 0;
+            opacity: 0.8;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tech-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .game-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 HTML5 게임 컬렉션</h1>
+        <p class="subtitle">HTML5 Canvas와 JavaScript로 만든 재미있는 게임들을 즐겨보세요!</p>
+        
+        <div class="games-grid">
+            <div class="game-card">
+                <span class="game-icon">🎯</span>
+                <h2 class="game-title">오목게임</h2>
+                <p class="game-description">
+                    전통적인 오목게임을 현대적으로 재구성했습니다. 
+                    15x15 보드에서 두 명이 번갈아가며 돌을 놓아 5개를 연속으로 만드는 게임입니다.
+                </p>
+                <ul class="game-features">
+                    <li>15x15 표준 오목 보드</li>
+                    <li>검은 돌(흑)과 흰 돌(백) 번갈아 플레이</li>
+                    <li>5개 연속 돌 감지로 승리 판정</li>
+                    <li>무르기 기능</li>
+                    <li>점수 시스템</li>
+                </ul>
+                <a href="omok.html" class="play-button">게임 시작</a>
+            </div>
+
+            <div class="game-card">
+                <span class="game-icon">🐍</span>
+                <h2 class="game-title">지렁이 게임</h2>
+                <p class="game-description">
+                    클래식한 지렁이 게임의 현대 버전입니다. 
+                    음식을 먹으며 길어지는 지렁이를 조작하여 최고점수를 달성해보세요.
+                </p>
+                <ul class="game-features">
+                    <li>방향키 또는 WASD 조작</li>
+                    <li>음식을 먹으며 길어지는 지렁이</li>
+                    <li>4단계 속도 조절</li>
+                    <li>일시정지 기능</li>
+                    <li>최고점수 기록</li>
+                </ul>
+                <a href="snake.html" class="play-button">게임 시작</a>
+            </div>
+
+            <div class="game-card">
+                <span class="game-icon">🏃‍♂️</span>
+                <h2 class="game-title">템플런 게임</h2>
+                <p class="game-description">
+                    무한 러닝 게임의 재미를 느껴보세요. 
+                    장애물을 피하며 최대한 멀리 달려 최고점수를 기록하세요.
+                </p>
+                <ul class="game-features">
+                    <li>스페이스바 또는 클릭으로 점프</li>
+                    <li>다양한 크기의 랜덤 장애물</li>
+                    <li>게임 진행에 따른 속도 증가</li>
+                    <li>중력 시스템</li>
+                    <li>아름다운 자연 배경</li>
+                </ul>
+                <a href="temple-run.html" class="play-button">게임 시작</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>🛠️ 기술 스택</h3>
+            <div class="tech-stack">
+                <span class="tech-item">HTML5</span>
+                <span class="tech-item">CSS3</span>
+                <span class="tech-item">JavaScript</span>
+                <span class="tech-item">Canvas API</span>
+                <span class="tech-item">Local Storage</span>
+            </div>
+            <p>모든 게임은 반응형 디자인으로 모바일과 데스크톱에서 모두 작동합니다.</p>
+            <p>© 2024 HTML5 게임 컬렉션 - MIT License</p>
+        </div>
+    </div>
+
+    <script>
+        // 페이지 로드 시 애니메이션 효과
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.game-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(50px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+
+        // 게임 카드 클릭 시 효과
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (e.target.classList.contains('play-button')) return;
+                
+                const playButton = this.querySelector('.play-button');
+                playButton.click();
+            });
+        });
+    </script>
+</body>
+</html>

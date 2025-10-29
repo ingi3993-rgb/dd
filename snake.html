@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지렁이 게임</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: white;
+        }
+
+        h1 {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin: 0 10px;
+        }
+
+        .high-score {
+            background: rgba(255, 215, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin: 0 10px;
+        }
+
+        .game-canvas {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: #1a1a1a;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .start-btn:hover {
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .pause-btn {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .pause-btn:hover {
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+        }
+
+        .instructions h3 {
+            margin-top: 0;
+            color: #f39c12;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            color: white;
+        }
+
+        .game-over h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .game-over p {
+            color: #ecf0f1;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .speed-control {
+            margin-top: 15px;
+        }
+
+        .speed-control label {
+            margin-right: 10px;
+        }
+
+        .speed-control select {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+
+        .speed-control option {
+            background: #2c3e50;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .game-canvas {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🐍 지렁이 게임</h1>
+    
+    <div class="game-container">
+        <div class="game-info">
+            <div class="score">점수: <span id="score">0</span></div>
+            <div class="high-score">최고점수: <span id="highScore">0</span></div>
+        </div>
+
+        <canvas id="gameCanvas" class="game-canvas" width="400" height="400"></canvas>
+
+        <div class="controls">
+            <button id="startBtn" class="start-btn" onclick="startGame()">게임 시작</button>
+            <button id="pauseBtn" class="pause-btn" onclick="togglePause()" disabled>일시정지</button>
+            <button onclick="resetGame()">새 게임</button>
+        </div>
+
+        <div class="speed-control">
+            <label for="speedSelect">속도:</label>
+            <select id="speedSelect" onchange="changeSpeed()">
+                <option value="150">쉬움</option>
+                <option value="100" selected>보통</option>
+                <option value="70">어려움</option>
+                <option value="50">매우 어려움</option>
+            </select>
+        </div>
+
+        <div class="instructions">
+            <h3>🎮 게임 방법</h3>
+            <p>• 방향키(↑↓←→) 또는 WASD 키로 지렁이를 조작하세요</p>
+            <p>• 빨간 음식을 먹으면 점수가 올라가고 지렁이가 길어집니다</p>
+            <p>• 벽이나 자신의 몸에 부딪히면 게임 오버입니다</p>
+            <p>• 일시정지 버튼으로 언제든 게임을 멈출 수 있습니다</p>
+            <p id="startMessage" style="color: #f39c12; font-weight: bold; margin-top: 10px;">게임 시작 후 방향키를 눌러주세요!</p>
+        </div>
+    </div>
+
+    <div class="game-over hidden" id="gameOver">
+        <div class="game-over-content">
+            <h2>게임 오버!</h2>
+            <p id="gameOverMessage"></p>
+            <button onclick="resetGame()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        class SnakeGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.gridSize = 20;
+                this.tileCount = this.canvas.width / this.gridSize;
+                
+                this.snake = [
+                    {x: 10, y: 10}
+                ];
+                this.food = {};
+                this.dx = 0;
+                this.dy = 0;
+                this.score = 0;
+                this.highScore = localStorage.getItem('snakeHighScore') || 0;
+                this.gameRunning = false;
+                this.gamePaused = false;
+                this.gameSpeed = 100;
+                
+                this.generateFood();
+                this.updateDisplay();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.gameRunning || this.gamePaused) return;
+                    
+                    switch(e.key) {
+                        case 'ArrowUp':
+                        case 'w':
+                        case 'W':
+                            if (this.dy !== 1) {
+                                this.dx = 0;
+                                this.dy = -1;
+                                document.getElementById('startMessage').style.display = 'none';
+                            }
+                            break;
+                        case 'ArrowDown':
+                        case 's':
+                        case 'S':
+                            if (this.dy !== -1) {
+                                this.dx = 0;
+                                this.dy = 1;
+                                document.getElementById('startMessage').style.display = 'none';
+                            }
+                            break;
+                        case 'ArrowLeft':
+                        case 'a':
+                        case 'A':
+                            if (this.dx !== 1) {
+                                this.dx = -1;
+                                this.dy = 0;
+                                document.getElementById('startMessage').style.display = 'none';
+                            }
+                            break;
+                        case 'ArrowRight':
+                        case 'd':
+                        case 'D':
+                            if (this.dx !== -1) {
+                                this.dx = 1;
+                                this.dy = 0;
+                                document.getElementById('startMessage').style.display = 'none';
+                            }
+                            break;
+                        case ' ':
+                            e.preventDefault();
+                            this.togglePause();
+                            break;
+                    }
+                });
+            }
+
+            generateFood() {
+                this.food = {
+                    x: Math.floor(Math.random() * this.tileCount),
+                    y: Math.floor(Math.random() * this.tileCount)
+                };
+                
+                // 음식이 지렁이 몸에 겹치지 않도록 확인
+                for (let segment of this.snake) {
+                    if (segment.x === this.food.x && segment.y === this.food.y) {
+                        this.generateFood();
+                        return;
+                    }
+                }
+            }
+
+            update() {
+                if (!this.gameRunning || this.gamePaused) return;
+
+                // 방향이 설정되지 않았으면 업데이트하지 않음
+                if (this.dx === 0 && this.dy === 0) return;
+
+                const head = {x: this.snake[0].x + this.dx, y: this.snake[0].y + this.dy};
+
+                // 벽 충돌 검사
+                if (head.x < 0 || head.x >= this.tileCount || head.y < 0 || head.y >= this.tileCount) {
+                    this.gameOver();
+                    return;
+                }
+
+                // 자기 자신과 충돌 검사
+                for (let segment of this.snake) {
+                    if (head.x === segment.x && head.y === segment.y) {
+                        this.gameOver();
+                        return;
+                    }
+                }
+
+                this.snake.unshift(head);
+
+                // 음식 먹기 검사
+                if (head.x === this.food.x && head.y === this.food.y) {
+                    this.score += 10;
+                    this.generateFood();
+                    this.updateDisplay();
+                } else {
+                    this.snake.pop();
+                }
+            }
+
+            draw() {
+                // 배경 그리기
+                this.ctx.fillStyle = '#1a1a1a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 격자 그리기
+                this.ctx.strokeStyle = '#333';
+                this.ctx.lineWidth = 1;
+                for (let i = 0; i <= this.tileCount; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * this.gridSize, 0);
+                    this.ctx.lineTo(i * this.gridSize, this.canvas.height);
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, i * this.gridSize);
+                    this.ctx.lineTo(this.canvas.width, i * this.gridSize);
+                    this.ctx.stroke();
+                }
+
+                // 지렁이 그리기
+                this.snake.forEach((segment, index) => {
+                    if (index === 0) {
+                        // 머리
+                        this.ctx.fillStyle = '#2ecc71';
+                        this.ctx.fillRect(segment.x * this.gridSize + 1, segment.y * this.gridSize + 1, this.gridSize - 2, this.gridSize - 2);
+                        
+                        // 눈 그리기
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.fillRect(segment.x * this.gridSize + 5, segment.y * this.gridSize + 5, 3, 3);
+                        this.ctx.fillRect(segment.x * this.gridSize + 12, segment.y * this.gridSize + 5, 3, 3);
+                    } else {
+                        // 몸통
+                        this.ctx.fillStyle = '#27ae60';
+                        this.ctx.fillRect(segment.x * this.gridSize + 2, segment.y * this.gridSize + 2, this.gridSize - 4, this.gridSize - 4);
+                    }
+                });
+
+                // 음식 그리기
+                this.ctx.fillStyle = '#e74c3c';
+                this.ctx.beginPath();
+                this.ctx.arc(
+                    this.food.x * this.gridSize + this.gridSize / 2,
+                    this.food.y * this.gridSize + this.gridSize / 2,
+                    this.gridSize / 2 - 2,
+                    0,
+                    2 * Math.PI
+                );
+                this.ctx.fill();
+
+                // 음식에 반짝임 효과
+                this.ctx.fillStyle = '#fff';
+                this.ctx.beginPath();
+                this.ctx.arc(
+                    this.food.x * this.gridSize + this.gridSize / 2 - 3,
+                    this.food.y * this.gridSize + this.gridSize / 2 - 3,
+                    2,
+                    0,
+                    2 * Math.PI
+                );
+                this.ctx.fill();
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    localStorage.setItem('snakeHighScore', this.highScore);
+                }
+                
+                document.getElementById('gameOverMessage').textContent = 
+                    `최종 점수: ${this.score}점${this.score > parseInt(localStorage.getItem('snakeHighScore') || 0) ? ' (새로운 최고점수!)' : ''}`;
+                document.getElementById('gameOver').classList.remove('hidden');
+                this.updateDisplay();
+            }
+
+            start() {
+                if (this.gameRunning) return;
+                
+                this.gameRunning = true;
+                this.gamePaused = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('gameOver').classList.add('hidden');
+                
+                this.gameLoop();
+            }
+
+            togglePause() {
+                if (!this.gameRunning) return;
+                
+                this.gamePaused = !this.gamePaused;
+                document.getElementById('pauseBtn').textContent = this.gamePaused ? '계속' : '일시정지';
+                
+                if (!this.gamePaused) {
+                    this.gameLoop();
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameRunning || this.gamePaused) return;
+                
+                this.update();
+                this.draw();
+                
+                setTimeout(() => {
+                    this.gameLoop();
+                }, this.gameSpeed);
+            }
+
+            reset() {
+                this.snake = [{x: 10, y: 10}];
+                this.dx = 0;
+                this.dy = 0;
+                this.score = 0;
+                this.gameRunning = false;
+                this.gamePaused = false;
+                this.generateFood();
+                
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pauseBtn').textContent = '일시정지';
+                document.getElementById('gameOver').classList.add('hidden');
+                document.getElementById('startMessage').style.display = 'block';
+                
+                this.updateDisplay();
+                this.draw();
+            }
+
+            changeSpeed(speed) {
+                this.gameSpeed = speed;
+            }
+
+            updateDisplay() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('highScore').textContent = this.highScore;
+            }
+        }
+
+        // 게임 인스턴스 생성
+        let game = new SnakeGame();
+
+        // 전역 함수들
+        function startGame() {
+            game.start();
+        }
+
+        function togglePause() {
+            game.togglePause();
+        }
+
+        function resetGame() {
+            game.reset();
+        }
+
+        function changeSpeed() {
+            const speedSelect = document.getElementById('speedSelect');
+            const speed = parseInt(speedSelect.value);
+            game.changeSpeed(speed);
+        }
+
+        // 초기 그리기
+        game.draw();
+    </script>
+</body>
+</html>

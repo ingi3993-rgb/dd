@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오목게임</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .game-info {
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .current-player {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .score-black {
+            color: #333;
+        }
+
+        .score-white {
+            color: #666;
+        }
+
+        .board {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            background: #DEB887;
+            border: 2px solid #8B4513;
+            border-radius: 10px;
+            margin: 0 auto;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .board::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, #8B4513 1px, transparent 1px),
+                linear-gradient(to bottom, #8B4513 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+        }
+
+        .cell {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            border-radius: 50%;
+        }
+
+        .cell:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: scale(1.2);
+        }
+
+        .cell.black {
+            background: radial-gradient(circle, #000 60%, #333 100%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            width: 20px;
+            height: 20px;
+        }
+
+        .cell.white {
+            background: radial-gradient(circle, #fff 60%, #f0f0f0 100%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            width: 20px;
+            height: 20px;
+        }
+
+        .cell.winning {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .game-over h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .game-over p {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .last-move {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: red;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 오목게임</h1>
+    
+    <div class="game-container">
+        <div class="game-info">
+            <div class="current-player" id="currentPlayer">현재 차례: 검은 돌 (흑)</div>
+            <div class="score">
+                <div class="score-item score-black">흑: <span id="blackScore">0</span>승</div>
+                <div class="score-item score-white">백: <span id="whiteScore">0</span>승</div>
+            </div>
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <div class="controls">
+            <button onclick="resetGame()">새 게임</button>
+            <button onclick="undoMove()">무르기</button>
+            <button onclick="showRules()">게임 규칙</button>
+        </div>
+    </div>
+
+    <div class="game-over hidden" id="gameOver">
+        <div class="game-over-content">
+            <h2 id="gameOverTitle">게임 종료!</h2>
+            <p id="gameOverMessage"></p>
+            <button onclick="resetGame()">새 게임 시작</button>
+        </div>
+    </div>
+
+    <script>
+        class OmokGame {
+            constructor() {
+                this.boardSize = 15;
+                this.board = Array(this.boardSize).fill().map(() => Array(this.boardSize).fill(0));
+                this.currentPlayer = 1; // 1: 검은 돌, 2: 흰 돌
+                this.gameOver = false;
+                this.moveHistory = [];
+                this.blackScore = 0;
+                this.whiteScore = 0;
+                this.lastMoveRow = -1;
+                this.lastMoveCol = -1;
+                
+                this.initializeBoard();
+                this.updateDisplay();
+            }
+
+            initializeBoard() {
+                const boardElement = document.getElementById('board');
+                boardElement.innerHTML = '';
+                
+                for (let row = 0; row < this.boardSize; row++) {
+                    for (let col = 0; col < this.boardSize; col++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = row;
+                        cell.dataset.col = col;
+                        
+                        // 격자선 교차점에 위치하도록 계산 (15px 패딩 + 30px 간격)
+                        const x = 15 + col * 30 - 10; // 돌의 중심이 교차점에 오도록
+                        const y = 15 + row * 30 - 10;
+                        
+                        cell.style.left = x + 'px';
+                        cell.style.top = y + 'px';
+                        
+                        cell.addEventListener('click', () => this.makeMove(row, col));
+                        boardElement.appendChild(cell);
+                    }
+                }
+            }
+
+            makeMove(row, col) {
+                if (this.gameOver || this.board[row][col] !== 0) {
+                    return;
+                }
+
+                this.board[row][col] = this.currentPlayer;
+                this.moveHistory.push({row, col, player: this.currentPlayer});
+                this.lastMoveRow = row;
+                this.lastMoveCol = col;
+
+                this.updateBoardDisplay();
+                
+                if (this.checkWin(row, col)) {
+                    this.endGame();
+                    return;
+                }
+
+                if (this.checkDraw()) {
+                    this.endGame(true);
+                    return;
+                }
+
+                this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+                this.updateDisplay();
+            }
+
+            updateBoardDisplay() {
+                for (let row = 0; row < this.boardSize; row++) {
+                    for (let col = 0; col < this.boardSize; col++) {
+                        const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                        cell.className = 'cell';
+                        
+                        if (this.board[row][col] === 1) {
+                            cell.classList.add('black');
+                        } else if (this.board[row][col] === 2) {
+                            cell.classList.add('white');
+                        }
+
+                        // 마지막 수 표시
+                        if (row === this.lastMoveRow && col === this.lastMoveCol) {
+                            cell.innerHTML = '<div class="last-move"></div>';
+                        }
+                    }
+                }
+            }
+
+            checkWin(row, col) {
+                const directions = [
+                    [0, 1],   // 가로
+                    [1, 0],   // 세로
+                    [1, 1],   // 대각선 \
+                    [1, -1]   // 대각선 /
+                ];
+
+                for (const [dx, dy] of directions) {
+                    let count = 1;
+                    const winningCells = [{row, col}];
+
+                    // 한 방향으로 확인
+                    for (let i = 1; i < 5; i++) {
+                        const newRow = row + i * dx;
+                        const newCol = col + i * dy;
+                        if (this.isValidPosition(newRow, newCol) && 
+                            this.board[newRow][newCol] === this.currentPlayer) {
+                            count++;
+                            winningCells.push({row: newRow, col: newCol});
+                        } else {
+                            break;
+                        }
+                    }
+
+                    // 반대 방향으로 확인
+                    for (let i = 1; i < 5; i++) {
+                        const newRow = row - i * dx;
+                        const newCol = col - i * dy;
+                        if (this.isValidPosition(newRow, newCol) && 
+                            this.board[newRow][newCol] === this.currentPlayer) {
+                            count++;
+                            winningCells.push({row: newRow, col: newCol});
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (count >= 5) {
+                        this.highlightWinningCells(winningCells);
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            highlightWinningCells(cells) {
+                cells.forEach(cell => {
+                    const cellElement = document.querySelector(`[data-row="${cell.row}"][data-col="${cell.col}"]`);
+                    cellElement.classList.add('winning');
+                });
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < this.boardSize && col >= 0 && col < this.boardSize;
+            }
+
+            checkDraw() {
+                for (let row = 0; row < this.boardSize; row++) {
+                    for (let col = 0; col < this.boardSize; col++) {
+                        if (this.board[row][col] === 0) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            endGame(isDraw = false) {
+                this.gameOver = true;
+                
+                if (isDraw) {
+                    document.getElementById('gameOverTitle').textContent = '무승부!';
+                    document.getElementById('gameOverMessage').textContent = '보드가 가득 찼습니다.';
+                } else {
+                    const winner = this.currentPlayer === 1 ? '검은 돌 (흑)' : '흰 돌 (백)';
+                    document.getElementById('gameOverTitle').textContent = '승리!';
+                    document.getElementById('gameOverMessage').textContent = `${winner}이(가) 승리했습니다!`;
+                    
+                    if (this.currentPlayer === 1) {
+                        this.blackScore++;
+                    } else {
+                        this.whiteScore++;
+                    }
+                }
+                
+                document.getElementById('gameOver').classList.remove('hidden');
+                this.updateScoreDisplay();
+            }
+
+            updateDisplay() {
+                const playerText = this.currentPlayer === 1 ? '검은 돌 (흑)' : '흰 돌 (백)';
+                document.getElementById('currentPlayer').textContent = `현재 차례: ${playerText}`;
+            }
+
+            updateScoreDisplay() {
+                document.getElementById('blackScore').textContent = this.blackScore;
+                document.getElementById('whiteScore').textContent = this.whiteScore;
+            }
+
+            reset() {
+                this.board = Array(this.boardSize).fill().map(() => Array(this.boardSize).fill(0));
+                this.currentPlayer = 1;
+                this.gameOver = false;
+                this.moveHistory = [];
+                this.lastMoveRow = -1;
+                this.lastMoveCol = -1;
+                
+                this.initializeBoard();
+                this.updateDisplay();
+                document.getElementById('gameOver').classList.add('hidden');
+            }
+
+            undo() {
+                if (this.moveHistory.length === 0 || this.gameOver) {
+                    return;
+                }
+
+                const lastMove = this.moveHistory.pop();
+                this.board[lastMove.row][lastMove.col] = 0;
+                this.currentPlayer = lastMove.player;
+                this.lastMoveRow = -1;
+                this.lastMoveCol = -1;
+                
+                this.updateBoardDisplay();
+                this.updateDisplay();
+            }
+        }
+
+        // 게임 인스턴스 생성
+        let game = new OmokGame();
+
+        // 전역 함수들
+        function resetGame() {
+            game.reset();
+        }
+
+        function undoMove() {
+            game.undo();
+        }
+
+        function showRules() {
+            alert(`🎯 오목게임 규칙
+
+1. 15x15 보드에서 두 명이 번갈아가며 돌을 놓습니다
+2. 검은 돌(흑)이 먼저 시작합니다
+3. 가로, 세로, 대각선 중 어느 방향으로든 5개가 연속으로 놓이면 승리합니다
+4. 6개 이상 연속으로 놓이면 승리가 아닙니다 (장목)
+5. 무르기 버튼으로 이전 수를 되돌릴 수 있습니다
+6. 새 게임 버튼으로 언제든 게임을 다시 시작할 수 있습니다
+
+즐거운 게임 되세요! 🎮`);
+        }
+    </script>
+</body>
+</html>

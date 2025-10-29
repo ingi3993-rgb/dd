@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>템플런 게임</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 50%, #F0E68C 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        h1 {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            color: #8B4513;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .score {
+            background: rgba(139, 69, 19, 0.1);
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin: 0 10px;
+            color: #8B4513;
+        }
+
+        .high-score {
+            background: rgba(255, 215, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin: 0 10px;
+            color: #B8860B;
+        }
+
+        .game-canvas {
+            border: 3px solid #8B4513;
+            border-radius: 15px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #228B22, #32CD32);
+            box-shadow: 0 4px 15px rgba(34, 139, 34, 0.3);
+        }
+
+        .start-btn:hover {
+            box-shadow: 0 6px 20px rgba(34, 139, 34, 0.4);
+        }
+
+        .pause-btn {
+            background: linear-gradient(45deg, #FF8C00, #FFA500);
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
+        }
+
+        .pause-btn:hover {
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.4);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 500px;
+        }
+
+        .instructions h3 {
+            margin-top: 0;
+            color: #8B4513;
+        }
+
+        .instructions p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            color: white;
+        }
+
+        .game-over h2 {
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .game-over p {
+            color: #F5F5DC;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .speed-control {
+            margin-top: 15px;
+        }
+
+        .speed-control label {
+            margin-right: 10px;
+            color: #8B4513;
+        }
+
+        .speed-control select {
+            background: rgba(255, 255, 255, 0.8);
+            color: #8B4513;
+            border: 1px solid #8B4513;
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+
+        .speed-control option {
+            background: #F5F5DC;
+            color: #8B4513;
+        }
+
+        .start-message {
+            color: #8B4513;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .game-canvas {
+                width: 300px;
+                height: 200px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🏃‍♂️ 템플런 게임</h1>
+    
+    <div class="game-container">
+        <div class="game-info">
+            <div class="score">점수: <span id="score">0</span></div>
+            <div class="high-score">최고점수: <span id="highScore">0</span></div>
+        </div>
+
+        <canvas id="gameCanvas" class="game-canvas" width="600" height="300"></canvas>
+
+        <div class="controls">
+            <button id="startBtn" class="start-btn" onclick="startGame()">게임 시작</button>
+            <button id="pauseBtn" class="pause-btn" onclick="togglePause()" disabled>일시정지</button>
+            <button onclick="resetGame()">새 게임</button>
+        </div>
+
+        <div class="speed-control">
+            <label for="speedSelect">속도:</label>
+            <select id="speedSelect" onchange="changeSpeed()">
+                <option value="8">쉬움</option>
+                <option value="6" selected>보통</option>
+                <option value="4">어려움</option>
+                <option value="2">매우 어려움</option>
+            </select>
+        </div>
+
+        <div class="instructions">
+            <h3>🎮 게임 방법</h3>
+            <p>• 스페이스바 또는 클릭으로 점프하세요</p>
+            <p>• 장애물을 피해서 최대한 멀리 달리세요</p>
+            <p>• 장애물에 부딪히면 게임 오버입니다</p>
+            <p>• 일시정지 버튼으로 언제든 게임을 멈출 수 있습니다</p>
+            <p id="startMessage" class="start-message">게임 시작 후 스페이스바를 눌러 점프하세요!</p>
+        </div>
+    </div>
+
+    <div class="game-over hidden" id="gameOver">
+        <div class="game-over-content">
+            <h2>게임 오버!</h2>
+            <p id="gameOverMessage"></p>
+            <button onclick="resetGame()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        class TempleRunGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // 게임 설정
+                this.gravity = 0.6;
+                this.jumpPower = -12;
+                this.gameSpeed = 6;
+                this.score = 0;
+                this.highScore = localStorage.getItem('templeRunHighScore') || 0;
+                this.gameRunning = false;
+                this.gamePaused = false;
+                
+                // 플레이어 설정
+                this.player = {
+                    x: 100,
+                    y: 200,
+                    width: 30,
+                    height: 40,
+                    velocityY: 0,
+                    isJumping: false,
+                    color: '#8B4513'
+                };
+                
+                // 장애물 배열
+                this.obstacles = [];
+                this.obstacleTimer = 0;
+                this.obstacleInterval = 120; // 프레임 간격
+                
+                // 배경 요소
+                this.backgroundX = 0;
+                this.clouds = [];
+                this.generateClouds();
+                
+                this.updateDisplay();
+                this.setupEventListeners();
+                this.draw();
+            }
+
+            setupEventListeners() {
+                // 키보드 이벤트
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        this.jump();
+                    }
+                });
+                
+                // 캔버스 클릭 이벤트
+                this.canvas.addEventListener('click', () => {
+                    this.jump();
+                });
+            }
+
+            generateClouds() {
+                this.clouds = [];
+                for (let i = 0; i < 5; i++) {
+                    this.clouds.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * 100,
+                        size: Math.random() * 30 + 20
+                    });
+                }
+            }
+
+            jump() {
+                if (!this.gameRunning || this.gamePaused) return;
+                
+                if (!this.player.isJumping) {
+                    this.player.velocityY = this.jumpPower;
+                    this.player.isJumping = true;
+                    document.getElementById('startMessage').style.display = 'none';
+                }
+            }
+
+            update() {
+                if (!this.gameRunning || this.gamePaused) return;
+
+                // 플레이어 물리
+                this.player.velocityY += this.gravity;
+                this.player.y += this.player.velocityY;
+
+                // 지면 충돌 검사
+                const groundY = this.canvas.height - 50;
+                if (this.player.y >= groundY - this.player.height) {
+                    this.player.y = groundY - this.player.height;
+                    this.player.velocityY = 0;
+                    this.player.isJumping = false;
+                }
+
+                // 배경 이동
+                this.backgroundX -= this.gameSpeed;
+                if (this.backgroundX <= -this.canvas.width) {
+                    this.backgroundX = 0;
+                }
+
+                // 구름 이동
+                this.clouds.forEach(cloud => {
+                    cloud.x -= this.gameSpeed * 0.5;
+                    if (cloud.x < -cloud.size) {
+                        cloud.x = this.canvas.width + cloud.size;
+                        cloud.y = Math.random() * 100;
+                    }
+                });
+
+                // 장애물 생성
+                this.obstacleTimer++;
+                if (this.obstacleTimer >= this.obstacleInterval) {
+                    this.generateObstacle();
+                    this.obstacleTimer = 0;
+                }
+
+                // 장애물 이동
+                this.obstacles.forEach((obstacle, index) => {
+                    obstacle.x -= this.gameSpeed;
+                    if (obstacle.x < -obstacle.width) {
+                        this.obstacles.splice(index, 1);
+                        this.score += 10;
+                        this.updateDisplay();
+                    }
+                });
+
+                // 충돌 검사
+                this.checkCollisions();
+
+                // 게임 속도 증가
+                if (this.score > 0 && this.score % 100 === 0) {
+                    this.gameSpeed += 0.1;
+                    this.obstacleInterval = Math.max(60, this.obstacleInterval - 2);
+                }
+            }
+
+            generateObstacle() {
+                const groundY = this.canvas.height - 50;
+                const obstacleTypes = [
+                    { width: 20, height: 30, color: '#8B4513', y: groundY - 30 }, // 낮은 장애물
+                    { width: 15, height: 50, color: '#654321', y: groundY - 50 }, // 높은 장애물
+                    { width: 25, height: 20, color: '#A0522D', y: groundY - 20 }  // 넓은 장애물
+                ];
+                
+                const obstacle = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+                this.obstacles.push({
+                    x: this.canvas.width,
+                    y: obstacle.y,
+                    width: obstacle.width,
+                    height: obstacle.height,
+                    color: obstacle.color
+                });
+            }
+
+            checkCollisions() {
+                const groundY = this.canvas.height - 50;
+                
+                this.obstacles.forEach(obstacle => {
+                    if (this.player.x < obstacle.x + obstacle.width &&
+                        this.player.x + this.player.width > obstacle.x &&
+                        this.player.y < obstacle.y + obstacle.height &&
+                        this.player.y + this.player.height > obstacle.y) {
+                        this.gameOver();
+                    }
+                });
+            }
+
+            draw() {
+                // 배경 그리기
+                this.ctx.fillStyle = '#87CEEB';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 구름 그리기
+                this.clouds.forEach(cloud => {
+                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    this.ctx.beginPath();
+                    this.ctx.arc(cloud.x, cloud.y, cloud.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+
+                // 지면 그리기
+                const groundY = this.canvas.height - 50;
+                this.ctx.fillStyle = '#8B4513';
+                this.ctx.fillRect(0, groundY, this.canvas.width, 50);
+
+                // 장애물 그리기
+                this.obstacles.forEach(obstacle => {
+                    this.ctx.fillStyle = obstacle.color;
+                    this.ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    
+                    // 장애물에 그림자 효과
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                    this.ctx.fillRect(obstacle.x + 2, obstacle.y + 2, obstacle.width, obstacle.height);
+                });
+
+                // 플레이어 그리기
+                this.ctx.fillStyle = this.player.color;
+                this.ctx.fillRect(this.player.x, this.player.y, this.player.width, this.player.height);
+                
+                // 플레이어 얼굴
+                this.ctx.fillStyle = '#F5DEB3';
+                this.ctx.fillRect(this.player.x + 5, this.player.y + 5, 20, 15);
+                
+                // 눈
+                this.ctx.fillStyle = '#000';
+                this.ctx.fillRect(this.player.x + 8, this.player.y + 8, 3, 3);
+                this.ctx.fillRect(this.player.x + 17, this.player.y + 8, 3, 3);
+                
+                // 입
+                this.ctx.fillStyle = '#8B4513';
+                this.ctx.fillRect(this.player.x + 12, this.player.y + 15, 6, 2);
+
+                // 플레이어 그림자
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                this.ctx.fillRect(this.player.x + 2, this.player.y + 2, this.player.width, this.player.height);
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    localStorage.setItem('templeRunHighScore', this.highScore);
+                }
+                
+                document.getElementById('gameOverMessage').textContent = 
+                    `최종 점수: ${this.score}점${this.score > parseInt(localStorage.getItem('templeRunHighScore') || 0) ? ' (새로운 최고점수!)' : ''}`;
+                document.getElementById('gameOver').classList.remove('hidden');
+                this.updateDisplay();
+            }
+
+            start() {
+                if (this.gameRunning) return;
+                
+                this.gameRunning = true;
+                this.gamePaused = false;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('gameOver').classList.add('hidden');
+                
+                this.gameLoop();
+            }
+
+            togglePause() {
+                if (!this.gameRunning) return;
+                
+                this.gamePaused = !this.gamePaused;
+                document.getElementById('pauseBtn').textContent = this.gamePaused ? '계속' : '일시정지';
+                
+                if (!this.gamePaused) {
+                    this.gameLoop();
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameRunning || this.gamePaused) return;
+                
+                this.update();
+                this.draw();
+                
+                requestAnimationFrame(() => {
+                    this.gameLoop();
+                });
+            }
+
+            reset() {
+                this.player = {
+                    x: 100,
+                    y: 200,
+                    width: 30,
+                    height: 40,
+                    velocityY: 0,
+                    isJumping: false,
+                    color: '#8B4513'
+                };
+                
+                this.obstacles = [];
+                this.obstacleTimer = 0;
+                this.score = 0;
+                this.gameSpeed = 6;
+                this.obstacleInterval = 120;
+                this.gameRunning = false;
+                this.gamePaused = false;
+                this.backgroundX = 0;
+                
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('pauseBtn').textContent = '일시정지';
+                document.getElementById('gameOver').classList.add('hidden');
+                document.getElementById('startMessage').style.display = 'block';
+                
+                this.updateDisplay();
+                this.draw();
+            }
+
+            changeSpeed(speed) {
+                this.gameSpeed = speed;
+            }
+
+            updateDisplay() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('highScore').textContent = this.highScore;
+            }
+        }
+
+        // 게임 인스턴스 생성
+        let game = new TempleRunGame();
+
+        // 전역 함수들
+        function startGame() {
+            game.start();
+        }
+
+        function togglePause() {
+            game.togglePause();
+        }
+
+        function resetGame() {
+            game.reset();
+        }
+
+        function changeSpeed() {
+            const speedSelect = document.getElementById('speedSelect');
+            const speed = parseInt(speedSelect.value);
+            game.changeSpeed(speed);
+        }
+    </script>
+</body>
+</html>
